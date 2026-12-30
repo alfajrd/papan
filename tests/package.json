@@ -1,0 +1,15 @@
+{
+  "name": "papan-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test admins.test.mjs papan_sql.test.mjs papan_wide.test.mjs core.test.mjs export.test.mjs harness.test.mjs",
+    "e2e": "node --test --test-concurrency=1 board.e2e.mjs draw.e2e.mjs pages.e2e.mjs admin.e2e.mjs sync.e2e.mjs theme.e2e.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "puppeteer-core": "^23.11.1"
+  }
+}

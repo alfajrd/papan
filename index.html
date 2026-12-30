@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Papan</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --sogan:#5A2F2A; --sogan-deep:#3B1E1B; --mengkudu:#8E2B1E; --tinta:#1F1612; --kapur:#FFFFFF; --kapur-paper:#FAF7EE; --kapur-deep:#F4EEDF;
+    --indigo:#2A2E4A; --stone:#6E6052; --rule:rgba(90,47,42,0.13); --rule-strong:rgba(90,47,42,0.28);
+    --sans:'Arimo',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{background:var(--kapur-deep);color:var(--tinta);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;
+    display:flex;flex-direction:column;}
+  button,select,input,textarea{font-family:inherit;font-size:inherit;color:inherit;} button{cursor:pointer;}
+  :focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+  .hidden{display:none !important;}
+  /* toolbar */
+  .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:var(--kapur);border-bottom:1px solid var(--rule-strong);
+    position:relative;z-index:5;}
+  .brand{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--sogan);margin-right:6px;}
+  .brand img{height:20px;}
+  .brand small{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--stone);}
+  .grp{display:flex;align-items:center;gap:2px;padding:0 6px;border-left:1px solid var(--rule);}
+  .tb{min-width:36px;height:36px;padding:0 9px;border:1px solid transparent;background:none;border-radius:6px;display:inline-flex;align-items:center;
+    justify-content:center;gap:5px;font-size:13px;color:var(--sogan);}
+  .tb:hover{background:var(--kapur-deep);} a.tb{text-decoration:none;}
+  .tb[aria-pressed="true"]{background:var(--sogan);color:var(--kapur);}
+  .tb:disabled{opacity:.35;cursor:default;background:none;}
+  .tb svg{width:18px;height:18px;}
+  .tb .lbl{display:inline;}
+  /* keep one toolbar row on laptops: drop the room name + tool labels first, then every label (buttons keep their tooltips) */
+  @media(max-width:1460px){ .brand small{display:none;} #t-pen .lbl,#t-hl .lbl,#t-text .lbl,#t-eraser .lbl{display:none;} }
+  @media(max-width:1120px){ .tb .lbl{display:none;} }
+  #zoom-pct{font-family:var(--mono);font-size:12px;min-width:44px;text-align:center;color:var(--stone);}
+  #page-ind{font-family:var(--mono);font-size:12px;color:var(--stone);min-width:70px;text-align:center;}
+  .spacer{flex:1;}
+  #board-title{flex:1 1 150px;min-width:96px;max-width:320px;height:32px;margin-left:8px;padding:0 10px;border:1px dashed transparent;border-radius:6px;background:none;
+    font-weight:600;color:var(--sogan);font-size:14px;} #board-title:hover{border-color:var(--rule-strong);} #board-title:focus{outline:none;border:1px solid var(--sogan);background:var(--kapur);}
+  #board-title::placeholder{color:var(--stone);font-weight:400;font-style:italic;} #board-title:disabled{visibility:hidden;}
+  #add-file{display:none;} body.tutor #add-file{display:inline-flex;}
+  #who{font-family:var(--mono);font-size:12px;color:var(--stone);padding:0 6px;white-space:nowrap;}
+  #who::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2f9e5b;margin-right:6px;vertical-align:1px;}
+  .tutor-only{display:none;} body.tutor .tutor-only{display:inline-flex;}
+  /* board */
+  #board{flex:1;overflow:auto;position:relative;touch-action:none;overscroll-behavior:contain;}
+  #pages{display:flex;flex-direction:column;align-items:center;gap:0;padding:20px 16px 120px;min-width:min-content;}
+  .page-wrap{display:flex;flex-direction:column;align-items:center;}
+  .page{position:relative;background:#fff;box-shadow:0 1px 3px rgba(31,22,18,.18);flex:none;}
+  .page canvas,.page img.file{position:absolute;left:0;top:0;height:100%;width:66.6667%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;}
+  #pages.wide .page canvas,#pages.wide .page img.file{width:50%;}
+  .page svg.marks{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;}
+  .page-label{position:absolute;left:0;top:-18px;font-family:var(--mono);font-size:11px;color:var(--stone);}
+  .page-tools{display:flex;gap:10px;align-items:center;justify-content:center;height:44px;}
+  .lk{background:none;border:none;color:var(--sogan);font-size:12px;padding:6px 8px;border-radius:5px;}
+  .lk:hover{background:var(--kapur);}
+  .page-wrap.has-marks .rm-page{display:none;}
+  .hidden-strip{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;margin:6px 0 10px;padding:0 16px;
+    border:1px dashed var(--rule-strong);border-radius:6px;font-size:12px;color:var(--stone);background:rgba(255,255,255,.5);}
+  #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--stone);font-style:italic;font-size:16px;
+    padding:24px;text-align:center;}
+  #end-tools{display:flex;justify-content:center;padding:8px 0 0;}
+  /* notices + dialogs */
+  #notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sogan);color:var(--kapur);padding:10px 16px;border-radius:6px;
+    font-size:13px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+  .dlg{position:fixed;inset:0;background:rgba(31,22,18,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;}
+  .dlg .card{background:var(--kapur);padding:26px;max-width:380px;width:100%;border-radius:8px;}
+  .dlg h2{font-size:19px;color:var(--sogan);margin-bottom:6px;} .dlg p{font-size:14px;color:var(--stone);margin-bottom:14px;}
+  .dlg input{width:100%;padding:11px 12px;border:1px solid var(--rule-strong);font-size:16px;border-radius:5px;}
+  .btn{padding:10px 18px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--sogan);background:var(--sogan);
+    color:var(--kapur);border-radius:5px;margin-top:14px;}
+  .menu{position:absolute;background:var(--kapur);border:1px solid var(--rule-strong);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:6px;z-index:25;min-width:200px;}
+  .menu button,.menu label{display:flex;width:100%;text-align:left;padding:8px 10px;border:none;background:none;font-size:13px;border-radius:4px;gap:8px;align-items:center;}
+  .menu button:hover{background:var(--kapur-deep);}
+  .menu hr{border:none;border-top:1px solid var(--rule);margin:4px 0;}
+  .menu select{margin-left:auto;padding:4px;}
+  #material-menu{position:fixed;} .menu button:disabled{opacity:.4;cursor:default;background:none;}
+  .menu-row{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px;} .menu-row span{margin-right:auto;}
+  .menu .menu-row .sw{width:auto;padding:5px 9px;border:1px solid var(--rule-strong);gap:6px;} .menu .menu-row .sw[aria-pressed="true"]{border-color:var(--sogan);background:var(--kapur-deep);font-weight:600;}
+  .sw i{display:inline-block;width:12px;height:12px;border:1px solid var(--rule-strong);border-radius:2px;}
+  .menu-hint{font-size:11.5px;color:var(--stone);padding:6px 10px 2px;max-width:260px;}
+  /* who wrote this (tools.js) */
+  #who-label{position:fixed;z-index:15;pointer-events:none;padding:3px 8px;border-radius:4px;background:var(--sogan);color:var(--kapur);
+    font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+  /* marks */
+  .ink{pointer-events:none;}
+  textarea.text-edit{position:absolute;z-index:4;border:1px dashed var(--sogan);background:rgba(255,255,255,.85);resize:none;overflow:hidden;
+    font-family:var(--sans);line-height:1.2;padding:0;margin:0;outline:none;white-space:pre;min-width:40px;}
+  /* dark mode (theme.js): the toolbar and the space around the pages go dark; the paper stays paper */
+  .bar .theme-toggle{width:36px;height:36px;border-color:transparent;border-radius:6px;color:var(--sogan);}
+  .bar .theme-toggle:hover{background:var(--kapur-deep);border-color:transparent;}
+  html[data-theme="dark"] body{background:#120D0C;}
+  html[data-theme="dark"] .hidden-strip{background:rgba(255,255,255,.04);}
+  html[data-theme="dark"] textarea.text-edit{background:rgba(255,255,255,.85);border-color:#5A2F2A;}
+</style>
+<script>
+  // dev-only mock backend: only on localhost with ?mock=1 (dev/ and tests/ need not be deployed)
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]mock=1/.test(location.search))
+    document.write('<script src="dev/mock-net.js"><\/script>');
+  else document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+</script>
+<link rel="stylesheet" href="theme.css?v=1">
+<script src="theme.js?v=2"></script>
+<script src="config.js"></script>
+<script src="net.js?v=1"></script>
+<script src="core.js?v=4"></script>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Board tools">
+  <div class="brand"><img src="logo.svg" alt=""><span>Papan</span><small id="room-name"></small></div>
+  <div class="grp">
+    <button class="tb" id="t-pen" title="Pen (P)" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span class="lbl">Pen</span></button>
+    <button class="tb" id="t-hl" title="Highlighter (H)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 4h5l2-2"/><path d="M9 14l7-9 4 4-9 7z"/></svg><span class="lbl">Highlighter</span></button>
+    <button class="tb" id="t-text" title="Text (T)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg><span class="lbl">Text</span></button>
+    <button class="tb" id="t-eraser" title="Eraser (E)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 20h12M4 15l9-9 6 6-8 8H8z"/></svg><span class="lbl">Eraser</span></button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="undo" title="Undo (⌘/Ctrl+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="tb" id="redo" title="Redo (⌘/Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="page-prev" title="Previous page">‹</button><span id="page-ind"></span><button class="tb" id="page-next" title="Next page">›</button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="zoom-out" title="Zoom out">−</button><span id="zoom-pct">100%</span><button class="tb" id="zoom-in" title="Zoom in">+</button>
+  </div>
+  <input id="board-title" maxlength="80" placeholder="Name this board" aria-label="Board title (also the Download PDF file name)" title="Board title — also the file name when you download" autocomplete="off" spellcheck="false">
+  <span class="spacer"></span>
+  <span id="who" title=""></span>
+  <div class="grp" data-theme-slot>
+    <button class="tb tutor-only" id="material-btn" title="Board: add or replace material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Board</span></button>
+    <a class="tb" id="help" href="help/" target="_blank" rel="noopener" title="Help — how to use Papan" aria-label="Help"><span style="font-weight:700;font-size:16px">?</span></a>
+    <button class="tb" id="download" title="Download PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Download PDF</span></button>
+  </div>
+</div>
+
+<div id="board"><div id="pages"></div><div id="empty" class="hidden"></div></div>
+
+<div id="name-dlg" class="dlg hidden" role="dialog" aria-modal="true" aria-labelledby="name-h">
+  <form class="card" id="name-form">
+    <h2 id="name-h">What's your name?</h2>
+    <p>It appears next to what you write, so your tutor knows who wrote it.</p>
+    <input id="name-input" maxlength="60" autocomplete="given-name" placeholder="Your name">
+    <button class="btn" id="name-ok" type="submit">Join the board</button>
+  </form>
+</div>
+<div id="notice" class="hidden" role="status"></div>
+<div id="material-menu" class="menu hidden" role="menu" aria-label="Board">
+  <button id="m-add" type="button">Add PDF or image after this page</button>
+  <hr>
+  <button id="m-new" type="button">New board from a PDF or image…</button>
+  <button id="m-blank" type="button">New blank board</button>
+  <button id="m-clear" type="button">Clear board</button>
+  <hr>
+  <div class="menu-row" role="group" aria-label="Board colour"><span>Board</span><button id="m-white" type="button" class="sw" aria-pressed="true"><i style="background:#fff"></i>White</button><button id="m-black" type="button" class="sw" aria-pressed="false"><i style="background:#1c1c1a"></i>Black</button></div>
+  <div class="menu-row" role="group" aria-label="Margin width"><span>Margin</span><button id="m-normal" type="button" class="sw" aria-pressed="true">Normal</button><button id="m-wide" type="button" class="sw" aria-pressed="false">Wide</button></div>
+  <label>Lines (whole board) <select id="m-lines"><option value="plain">None</option><option value="lined">Lined</option><option value="grid">Grid</option><option value="dots">Dots</option></select></label>
+  <label>This page <select id="m-page-paper"><option value="plain">Plain</option><option value="lined">Lined</option><option value="grid">Grid</option><option value="dots">Dots</option><option value="black">Black</option><option value="black-lined">Black · lined</option><option value="black-grid">Black · grid</option><option value="black-dots">Black · dots</option></select></label>
+  <p class="menu-hint">Tip: paste a screenshot (Ctrl/⌘+V) to add it after this page.</p>
+</div>
+<input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg,image/webp" class="hidden">
+
+<script src="material.js?v=1"></script>
+<script src="export.js?v=4"></script>
+<script src="board.js?v=4"></script>
+<script src="tools.js?v=3"></script>
+<script src="pages.js?v=2"></script>
+<script src="download.js?v=3"></script>
+<script src="tutor.js?v=3"></script>
+</body>
+</html>

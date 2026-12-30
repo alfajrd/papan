@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to use Papan</title>
+<meta name="description" content="How to use Papan, a live whiteboard for lessons: writing, notes, pages, downloading, and the tutor's tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../theme.css?v=1">
+<script src="../theme.js?v=2"></script>
+<style>
+  :root{ --sogan:#5A2F2A; --sogan-deep:#3B1E1B; --mengkudu:#8E2B1E; --tinta:#1F1612; --kapur:#FFFFFF; --kapur-paper:#FAF7EE; --kapur-deep:#F4EEDF; --stone:#6E6052; --rule:rgba(90,47,42,0.13); --rule-strong:rgba(90,47,42,0.25); --sans:'Arimo',Arial,system-ui,sans-serif; --mono:'IBM Plex Mono',Menlo,monospace; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--kapur-paper);color:var(--tinta);font-family:var(--sans);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;}
+  a{color:var(--mengkudu);}
+  .top{background:var(--kapur);border-bottom:1px solid var(--rule-strong);padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:2;}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:19px;color:var(--sogan);text-decoration:none;}
+  .brand img{height:22px;} .brand small{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);}
+  .top .sp{flex:1;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--sogan);background:var(--sogan);color:var(--kapur);text-decoration:none;}
+  .btn:hover{background:var(--sogan-deep);}
+  .btn.ghost{background:var(--kapur);color:var(--sogan);border-color:var(--rule-strong);}
+  main{max-width:860px;margin:0 auto;padding:36px 24px 80px;}
+  h1{font-size:34px;line-height:1.2;color:var(--sogan);margin-bottom:10px;}
+  .lede{font-size:18px;color:var(--stone);max-width:640px;}
+  nav.toc{margin:28px 0 10px;padding:18px 22px;background:var(--kapur);border:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;font-size:15px;}
+  nav.toc b{grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--stone);margin-top:6px;}
+  nav.toc a{text-decoration:none;} nav.toc a:hover{text-decoration:underline;}
+  .part{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mengkudu);margin:56px 0 4px;}
+  h2{font-size:25px;color:var(--sogan);margin:44px 0 10px;line-height:1.25;}
+  .part + h2{margin-top:6px;}
+  h3{font-size:17px;margin:22px 0 6px;}
+  p,ul,ol{margin:0 0 12px;} ul,ol{padding-left:22px;} li{margin:4px 0;}
+  figure{margin:16px 0 22px;}
+  figure img{display:block;max-width:100%;height:auto;border:1px solid var(--rule-strong);background:var(--kapur);box-shadow:0 2px 10px rgba(31,22,18,.08);}
+  figure.narrow img{max-width:420px;} figure.mid img{max-width:600px;}
+  .papers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;} .papers img{width:100%;}
+  figcaption{font-size:13.5px;color:var(--stone);margin-top:7px;}
+  .tip{background:var(--kapur);border-left:3px solid var(--mengkudu);padding:10px 14px;margin:14px 0;font-size:15px;}
+  kbd{font-family:var(--mono);font-size:12.5px;border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--kapur);}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px;background:var(--kapur);}
+  td,th{border:1px solid var(--rule);padding:7px 11px;text-align:left;vertical-align:top;} th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--sogan);background:var(--kapur-deep);}
+  .tool{font-weight:600;color:var(--sogan);white-space:nowrap;}
+  footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule-strong);font-size:13px;color:var(--stone);}
+  @media(max-width:640px){ h1{font-size:28px;} nav.toc{grid-template-columns:1fr;} figure.narrow img,figure.mid img{max-width:100%;} }
+  /* dark mode (../theme.js): the screenshots keep their white frame */
+  .top .theme-toggle{border-radius:0;}
+  html[data-theme="dark"] figure img{background:#fff;border-color:rgba(241,232,218,.2);box-shadow:none;}
+  @media print{
+    body{background:#fff;font-size:11.5pt;} .top{display:none;} main{padding:0;max-width:none;}
+    h1{font-size:24pt;} h2{font-size:16pt;margin-top:22pt;break-after:avoid;} h3{break-after:avoid;} .part{margin-top:0;break-before:page;}
+    figure{break-inside:avoid;} figure img{box-shadow:none;} nav.toc{break-inside:avoid;} a{color:inherit;text-decoration:none;}
+    .tip,table{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../logo.svg" alt="">Papan<small>Help</small></a>
+  <span class="sp"></span>
+  <span data-theme-slot></span>
+  <a class="btn" href="../papan-help.pdf?v=5" download="Papan - how to use.pdf">Download as PDF</a>
+</header>
+
+<main>
+  <h1>How to use Papan</h1>
+  <p class="lede">Papan is a shared whiteboard for your lessons. Your tutor puts a workbook page, a picture or a blank page on the board. Everyone in the lesson writes on it, and everyone sees it at the same time.</p>
+
+  <nav class="toc" aria-label="Contents">
+    <b>For students</b>
+    <a href="#join">1. Join the board</a>
+    <a href="#tools">2. The toolbar</a>
+    <a href="#write">3. Write, highlight and type</a>
+    <a href="#erase">4. Erase and undo</a>
+    <a href="#notes">5. Add a note page</a>
+    <a href="#hide">6. Hide pages you don't need</a>
+    <a href="#move">7. Move around and zoom</a>
+    <a href="#save">8. Name and download the board</a>
+    <a href="#problems">9. If something goes wrong</a>
+    <a href="#keys">10. Keyboard shortcuts</a>
+    <b>For the tutor</b>
+    <a href="#rooms">11. Rooms and links</a>
+    <a href="#material">12. Put material on the board</a>
+    <a href="#paper">13. Paper: white, black, lines</a>
+    <a href="#delete">14. How long things are kept</a>
+  </nav>
+
+  <div class="part">Part 1 · For students</div>
+
+  <h2 id="join">1. Join the board</h2>
+  <p>Your tutor sends you a link. It is <b>your</b> link: it stays the same for every lesson, so you can save it.</p>
+  <ol>
+    <li>Open the link in your browser (Chrome, Safari, Edge or Firefox). You don't need an account.</li>
+    <li>The first time, Papan asks for your name. Type it and press <b>Join the board</b>.</li>
+  </ol>
+  <figure class="narrow"><img src="img/name.png?v=2" alt="The 'What's your name?' box with the name Rina typed in"><figcaption>Your name is shown when someone points at your writing, so your tutor knows who wrote it.</figcaption></figure>
+  <p>Each person writes in their own colour. The tutor always writes in dark red (light red on a black board).</p>
+
+  <h2 id="tools">2. The toolbar</h2>
+  <figure><img src="img/toolbar.png?v=3" alt="The Papan toolbar"><figcaption>The toolbar at the top of the board.</figcaption></figure>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td class="tool">Pen</td><td>Write and draw by hand.</td></tr>
+    <tr><td class="tool">Highlighter</td><td>Mark words in a see-through colour, like a highlighter pen.</td></tr>
+    <tr><td class="tool">Text</td><td>Click on the page and type. Good for answers in the blanks.</td></tr>
+    <tr><td class="tool">Eraser</td><td>Rub out writing. You can erase anyone's writing.</td></tr>
+    <tr><td class="tool">↶ ↷</td><td>Undo and redo <i>your own</i> last changes.</td></tr>
+    <tr><td class="tool">‹ p. 1 / 2 ›</td><td>The page you are on. Use the arrows to go to the previous or next page.</td></tr>
+    <tr><td class="tool">− 100% +</td><td>Zoom out and in.</td></tr>
+    <tr><td class="tool">Name this board</td><td>A title for the board. It is also the file name when you download it (see <a href="#save">8</a>).</td></tr>
+    <tr><td class="tool">● 3 here</td><td>How many people are on the board now. Point at it to see their names.</td></tr>
+    <tr><td class="tool">☾ / ☀</td><td>Switches between light and dark. The board itself keeps its colour.</td></tr>
+    <tr><td class="tool">?</td><td>Opens this help page.</td></tr>
+    <tr><td class="tool">Download PDF</td><td>Saves the board with everyone's writing as a PDF file.</td></tr>
+  </table>
+
+  <h2 id="write">3. Write, highlight and type</h2>
+  <p>Each page has the workbook on the left and an empty <b>margin</b> on the right. On a new board the margin is black and as wide as the workbook page. Write your answers on the workbook. Use the margin for notes, corrections and questions.</p>
+  <figure><img src="img/margin.png?v=2" alt="A workbook page with typed answers, a circled mistake, and the tutor's correction in the margin"><figcaption>Answers typed into the blanks (blue), a circled mistake and a correction in the margin (the tutor, light red on black), and a highlighted sentence (green).</figcaption></figure>
+  <h3>To type text</h3>
+  <ol>
+    <li>Choose <b>Text</b> in the toolbar (or press <kbd>T</kbd>).</li>
+    <li>Click where you want the text to start, and type.</li>
+    <li>Press <kbd>Enter</kbd> to finish. For a new line, press <kbd>Shift</kbd> + <kbd>Enter</kbd>. To stop without saving, press <kbd>Esc</kbd>.</li>
+  </ol>
+  <figure class="mid"><img src="img/textbox.png?v=3" alt="A text box being typed in the margin"><figcaption>A text box while you type. Click outside it, or press Enter, to finish.</figcaption></figure>
+  <p>To change text later, choose <b>Text</b> and click on it. If you delete all the words, the text box is removed.</p>
+
+  <h2 id="erase">4. Erase and undo</h2>
+  <ul>
+    <li>Choose <b>Eraser</b> (or press <kbd>E</kbd>) and move it over the writing you want to remove.</li>
+    <li>Made a mistake? Press <b>↶</b> (Undo). <b>↷</b> (Redo) brings it back. Undo only changes <i>your</i> work, never another person's.</li>
+  </ul>
+
+  <h2 id="notes">5. Add a note page</h2>
+  <p>Need more space? Under every page there are buttons:</p>
+  <figure class="mid"><img src="img/pagetools.png" alt="The buttons under a page: + Add note page, Hide"><figcaption>The buttons under each page.</figcaption></figure>
+  <ul>
+    <li><b>+ Add note page</b> adds an empty page straight after this page, for longer notes. You can add more than one.</li>
+    <li><b>+ Add page</b>, at the very end of the board, adds an empty page at the end.</li>
+    <li><b>Remove</b> deletes an empty note page or blank page. Erase the writing on it first.</li>
+  </ul>
+  <figure><img src="img/notepage.png?v=3" alt="A note page titled 'Notes · p. 1' with a list of irregular verbs"><figcaption>A note page belongs to the page above it: "Notes · p. 1".</figcaption></figure>
+
+  <h2 id="hide">6. Hide pages you don't need</h2>
+  <p>Press <b>Hide</b> under a page to fold it away, so you have more room. Hidden pages become one thin strip. Press <b>Show</b> to bring them back. Nothing written on them is lost.</p>
+  <figure class="mid"><img src="img/hidden.png" alt="A strip saying 'p. 2 hidden · Show'"><figcaption>A hidden page. Hiding works for everyone on the board, and hidden pages are not in the downloaded PDF.</figcaption></figure>
+
+  <h2 id="move">7. Move around and zoom</h2>
+  <ul>
+    <li><b>Computer:</b> scroll with the mouse or trackpad. Use <b>−</b> and <b>+</b> to zoom.</li>
+    <li><b>Phone or tablet:</b> write with one finger. Use <b>two fingers</b> to move the page and to pinch-zoom.</li>
+  </ul>
+  <figure class="narrow"><img src="img/phone.png?v=3" alt="Papan on a phone"><figcaption>On a phone. Writing stays in the right place on every screen size.</figcaption></figure>
+
+  <h2 id="save">8. Name and download the board</h2>
+  <ol>
+    <li>Click <b>Name this board</b> in the toolbar and type a title, for example <i>Unit 3 Past simple</i>. Press <kbd>Enter</kbd>. Everyone sees the new title.</li>
+    <li>Press <b>Download PDF</b>. You get one file with every page, its margin and everyone's writing, named after the title (for example <i>Unit 3 Past simple.pdf</i>).</li>
+  </ol>
+  <div class="tip">The board is kept for <b>7 days</b> after the last change. Download it if you want to keep your work. If you close the tab without downloading, your browser asks "Leave site?" as a reminder: press <b>Cancel</b>, then <b>Download PDF</b>.</div>
+
+  <h2 id="problems">9. If something goes wrong</h2>
+  <ul>
+    <li><b>"Not saved — check your connection."</b> Your internet stopped for a moment. Keep working: Papan saves your writing when the connection comes back.</li>
+    <li><b>"This board link is not valid."</b> Check the link with your tutor.</li>
+    <li><b>"No material loaded yet."</b> Your tutor hasn't put anything on the board yet. Wait a moment.</li>
+    <li><b>"This material has been deleted."</b> The board was not used for 7 days, so it was cleared.</li>
+    <li>Something looks wrong? Reload the page. Your work is saved.</li>
+  </ul>
+
+  <h2 id="keys">10. Keyboard shortcuts</h2>
+  <table>
+    <tr><th>Keys</th><th>Action</th></tr>
+    <tr><td><kbd>P</kbd></td><td>Pen</td></tr>
+    <tr><td><kbd>H</kbd></td><td>Highlighter</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Text</td></tr>
+    <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> (Mac: <kbd>⌘</kbd> + <kbd>Z</kbd>)</td><td>Undo</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td>Redo</td></tr>
+    <tr><td><kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>In a text box: finish / new line / cancel</td></tr>
+  </table>
+
+  <div class="part">Part 2 · For the tutor</div>
+
+  <h2 id="rooms">11. Rooms and links</h2>
+  <p>Manage rooms on the admin page, <a href="../admin/">admin/</a> (sign in with an account whose email is in the <code>papan_admins</code> table). Make one room for each student or class. A room's link never changes, so a student can use the same link for every lesson.</p>
+  <figure><img src="img/admin.png?v=3" alt="The Papan room list in the admin area"><figcaption>The room list: material on each board, when it was last used, who is online now, and when the material will be deleted.</figcaption></figure>
+  <ul>
+    <li><b>Create room:</b> type a name, choose a client from the roster if you like, and press <b>Create room</b>. Leave the name empty and the room is named after today's date (for example 29122026).</li>
+    <li><b>Instant board</b> does all of that in one click: it makes the room, puts one blank page on it, copies the student's link, and opens the board in a new tab, ready to write on. Paste the link to your student.</li>
+    <li><b>Copy link:</b> copies the student's link. Send it once, by WhatsApp or email.</li>
+    <li><b>Open</b> opens the board. <b>Load file</b> or <b>Blank</b> starts a new board. <b>Clear</b> removes the material and the writing but keeps the link. <b>Delete</b> removes the room and its link.</li>
+    <li>The meter at the top shows how much free space is left for the whole site: files (of 1 GB) and the database (of 500 MB), with how much Papan itself uses. It turns red when either is nearly full.</li>
+  </ul>
+
+  <h2 id="material">12. Put material on the board</h2>
+  <p>When you are signed in, the board shows a <b>Board</b> button in the toolbar. Students don't see it.</p>
+  <figure class="mid"><img src="img/boardmenu.png?v=3" alt="The tutor's Board menu"><figcaption>The Board menu.</figcaption></figure>
+  <ul>
+    <li><b>Add PDF or image after this page:</b> puts a PDF, PNG, JPG or WebP file after the page you are looking at. On an empty board it starts the board from that file.</li>
+    <li><b>+ Add PDF or image</b> under the last page adds a file at the end.</li>
+    <li><b>Paste a screenshot:</b> copy a picture and press <kbd>Ctrl</kbd> + <kbd>V</kbd> (Mac: <kbd>⌘</kbd> + <kbd>V</kbd>) on the board. It goes after the page you are looking at.</li>
+    <li><b>New board from a PDF or image</b> or <b>New blank board</b> replaces everything on the board. Papan asks you first.</li>
+    <li><b>Clear board</b> empties the board but keeps the link.</li>
+  </ul>
+  <div class="tip">PDFs can be up to 25 MB and 300 pages. If a PDF is bigger, shrink it with a PDF compressor first. Pictures are made smaller automatically.</div>
+
+  <h2 id="paper">13. Paper: white, black, lines</h2>
+  <p>A new board starts <b>black</b>, with no lines and the <b>Wide</b> margin. In the Board menu, <b>Board: White / Black</b> and <b>Lines</b> change every page of the board. <b>This page</b> changes only the page you are looking at. On workbook pages, only the margin changes colour.</p>
+  <figure><div class="papers">
+    <img src="img/paper-plain.png" alt="Plain"><img src="img/paper-lined.png" alt="Lined"><img src="img/paper-grid.png" alt="Grid"><img src="img/paper-dots.png" alt="Dots">
+    <img src="img/paper-black.png" alt="Black"><img src="img/paper-black-lined.png" alt="Black, lined"><img src="img/paper-black-grid.png" alt="Black, grid"><img src="img/paper-black-dots.png" alt="Black, dots">
+  </div><figcaption>Top: white with no lines, lined, grid and dots. Bottom: the same on black. The paper styles. On black paper the lines are white and everyone's writing turns lighter, so it is easy to read. The downloaded PDF looks the same.</figcaption></figure>
+
+  <h3>Wide margin</h3>
+  <p>In the Board menu, <b>Margin: Normal / Wide</b> sets how much room there is beside the workbook. New boards start on <b>Wide</b>: the margin is as wide as the workbook page. <b>Normal</b> makes it half as wide, so the workbook looks bigger on a small screen. It changes every page of the board, for everyone. On a small screen the workbook looks smaller with the Wide margin; zoom in if you need it bigger. The downloaded PDF pages get wider too, with everything where it was written.</p>
+  <figure><img src="img/wide.png?v=2" alt="A workbook page with a wide margin full of the tutor's notes and a student's sentence"><figcaption>A workbook page with the Wide margin.</figcaption></figure>
+  <div class="tip">To go back to <b>Normal</b>, first erase anything written in the wide part of the margin. Papan tells you if something is still there.</div>
+
+  <h2 id="delete">14. How long things are kept</h2>
+  <ul>
+    <li>The material and the writing on a board are deleted <b>7 days after the last change</b>. The room and its link stay, ready for the next lesson.</li>
+    <li>The room list shows the date for each board: "Deletes on 4 Jan".</li>
+    <li>Students can download the board as a PDF at any time before that.</li>
+  </ul>
+
+  <footer>Papan · made by <a href="https://padan.co.id/">Padan</a> · MIT licence</footer>
+</main>
+</body>
+</html>

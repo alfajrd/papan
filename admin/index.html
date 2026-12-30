@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papan — rooms</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --sogan:#5A2F2A; --sogan-deep:#3B1E1B; --mengkudu:#8E2B1E; --tinta:#1F1612; --kapur:#FFFFFF; --kapur-paper:#FAF7EE; --kapur-deep:#F4EEDF; --indigo:#2A2E4A; --stone:#6E6052; --rule:rgba(90,47,42,0.13); --rule-strong:rgba(90,47,42,0.25); --ok:#3A6B1F; --err:#B33A1E; --sans:'Arimo',Arial,system-ui,sans-serif; --mono:'IBM Plex Mono',Menlo,monospace; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--kapur);color:var(--tinta);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none;} button,select,input{font-family:inherit;} button{cursor:pointer;}
+  :focus-visible{outline:2px solid #2A2E4A;outline-offset:2px;}
+  .topbar{border-bottom:1px solid var(--rule-strong);padding:14px 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;}
+  .topbar-brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:20px;color:var(--sogan);}
+  .topbar-brand img{height:24px;width:auto;display:block;margin-right:2px;}
+  .topbar-brand small{font-family:var(--mono);font-size:10px;color:var(--stone);letter-spacing:.2em;text-transform:uppercase;margin-left:4px;}
+  .topbar-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .btn{padding:9px 16px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--sogan);background:var(--kapur);color:var(--sogan);}
+  .btn:hover{background:var(--sogan);color:var(--kapur);}
+  .btn-primary{background:var(--sogan);color:var(--kapur);} .btn-primary:hover{background:var(--sogan-deep);border-color:var(--sogan-deep);}
+  .btn-ghost{border-color:var(--rule-strong);color:var(--stone);} .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .overlay{position:fixed;inset:0;background:rgba(31,22,18,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;}
+  .overlay.show{display:flex;}
+  .login-card{background:var(--kapur);border:1px solid var(--rule-strong);padding:40px;max-width:400px;width:100%;}
+  .login-head{font-weight:600;font-size:22px;color:var(--sogan);margin-bottom:6px;}
+  .login-sub{font-style:italic;color:var(--stone);font-size:14px;margin-bottom:28px;}
+  .login-card label{display:block;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--indigo);margin:18px 0 8px;}
+  .login-card input{width:100%;padding:12px 14px;border:1px solid var(--rule-strong);background:var(--kapur);font-size:15px;color:var(--tinta);}
+  .login-card input:focus{outline:none;border-color:var(--sogan);}
+  .login-status{font-family:var(--mono);font-size:12px;margin-top:18px;min-height:18px;} .login-status.ok{color:var(--ok);} .login-status.err{color:var(--err);}
+  .gate{padding:80px 24px;text-align:center;color:var(--stone);font-style:italic;}
+  .wrap{max-width:1100px;margin:0 auto;padding:30px 24px 90px;}
+  h1{font-size:26px;color:var(--sogan);font-weight:600;}
+  .lede{color:var(--stone);font-size:14px;margin:4px 0 22px;max-width:640px;}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+  form.new{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  form.new input,form.new select{padding:9px 12px;border:1px solid var(--rule-strong);background:var(--kapur);font-size:14px;color:var(--tinta);}
+  form.new input{min-width:240px;}
+  #storage{font-family:var(--mono);font-size:12px;color:var(--stone);} #storage.full{color:var(--err);font-weight:600;}
+  #msg{min-height:20px;font-size:13.5px;margin-bottom:10px;color:var(--err);} #msg.ok{color:var(--ok);}
+  .tbl-wrap{border:1px solid var(--rule-strong);overflow-x:auto;}
+  table.cl{width:100%;border-collapse:collapse;font-size:14px;}
+  table.cl th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sogan);text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule-strong);background:var(--kapur-paper);}
+  table.cl td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:middle;}
+  table.cl tr:last-child td{border-bottom:none;}
+  table.cl tr:hover td{background:var(--kapur-paper);}
+  .nm{font-weight:600;color:var(--tinta);} .sub{font-size:12.5px;color:var(--stone);}
+  .mat{max-width:280px;font-size:13px;} .when{font-size:13px;white-space:nowrap;}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:middle;}
+  .online{color:var(--ok);font-size:12.5px;white-space:nowrap;}
+  .row-act{display:flex;gap:6px;white-space:nowrap;flex-wrap:wrap;}
+  .row-act button,.row-act a{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border:1px solid var(--rule-strong);background:var(--kapur);color:var(--sogan);}
+  .row-act button:hover,.row-act a:hover{border-color:var(--sogan);}
+  .row-act .del{color:var(--err);}
+  .row-act button:disabled{opacity:.5;}
+  .empty{padding:30px;text-align:center;color:var(--stone);font-style:italic;}
+  .hidden{display:none;}
+</style>
+<script>
+  // dev-only mock backend: only on localhost with ?mock=1 (dev/ and tests/ need not be deployed)
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]mock=1/.test(location.search))
+    document.write('<script src="../dev/mock-net.js"><\/script>');
+  else document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+</script>
+<script src="../config.js"></script>
+<script src="../net.js?v=1"></script>
+<script src="../material.js?v=1"></script>
+<link rel="stylesheet" href="../theme.css?v=1">
+<script src="../theme.js?v=1"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar-brand" href="./"><img src="../logo.svg" alt="">Papan<small>Rooms</small></a>
+  <div class="topbar-actions">
+    <span id="storage"></span>
+    <a class="btn btn-ghost" href="../help/" target="_blank" rel="noopener">Help</a>
+    <button id="logout-btn" class="btn btn-ghost" style="display:none">Log out</button>
+  </div>
+</header>
+
+<div id="login-overlay" class="overlay">
+  <div class="login-card">
+    <div class="login-head">Sign in</div>
+    <div class="login-sub">Papan admin. Your email must be in the papan_admins table.</div>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" autocomplete="email" required>
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" autocomplete="current-password" required>
+      <div id="login-status" class="login-status"></div>
+      <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;margin-top:22px;">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<div id="gate" class="gate">Checking session…</div>
+
+<main id="wrap" class="wrap" style="display:none">
+  <h1>Papan</h1>
+  <p class="lede">One permanent board link per student or class. Material and marks are deleted 7 days after the last edit; the room and its link stay.</p>
+  <div class="toprow">
+    <form class="new" id="new-form">
+      <input id="new-name" maxlength="80" placeholder="Room name, e.g. Sarah — IELTS (blank = today’s date)">
+      <button class="btn btn-primary" id="new-create" type="submit">Create room</button>
+      <button class="btn btn-ghost" id="new-instant" type="button" title="Make a room with one blank page and open it now">Instant board</button>
+    </form>
+  </div>
+  <div id="msg" role="status"></div>
+  <div class="tbl-wrap">
+    <table class="cl">
+      <thead><tr><th>Room</th><th>Material</th><th>Last active</th><th></th></tr></thead>
+      <tbody id="rooms"></tbody>
+    </table>
+  </div>
+</main>
+<input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg,image/webp" class="hidden">
+
+<script>
+(function () {
+  'use strict';
+  var net = PapanNet.create(), M = window.PapanMaterial;
+  var $ = function (s) { return document.querySelector(s); };
+  var LINK = new URL('../', location.href).href.split('?')[0] + '?r=';
+  var rows = [], timer = null, busy = {};
+  var MOCK = /[?&]mock=1/.test(location.search) ? '&mock=1' : '';
+
+  function say(text, ok) { var m = $('#msg'); m.textContent = text || ''; m.className = ok ? 'ok' : ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ago(t) {
+    if (!t) return '—';
+    var s = (Date.now() - new Date(t).getTime()) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    var d = Math.floor(s / 86400); return d + (d === 1 ? ' day ago' : ' days ago');
+  }
+  var day = function (t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  function material(r) {
+    if (!r.has_material) return '—';
+    if (!r.files.length) return 'Blank board';
+    var names = r.files.map(function (f) { return f.name || (f.kind === 'pdf' ? 'PDF' : 'Image'); });
+    return names.length > 3 ? names.slice(0, 3).join(', ') + ' +' + (names.length - 3) + ' more' : names.join(', ');
+  }
+  function mb(b) { var m = b / 1048576; return (m < 10 ? m.toFixed(1) : Math.round(m)) + ' MB'; }
+
+  function render() {
+    var tb = $('#rooms');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">No rooms yet. Create one above.</td></tr>'; return; }
+    tb.innerHTML = rows.map(function (r) {
+      var online = r.last_seen_at && Date.now() - new Date(r.last_seen_at).getTime() < 90000;
+      var last = r.last_edit_at && (!r.last_seen_at || r.last_edit_at > r.last_seen_at) ? r.last_edit_at : r.last_seen_at;
+      return '<tr data-token="' + esc(r.token) + '">'
+        + '<td><div class="nm">' + esc(r.name) + '</div></td>'
+        + '<td class="mat">' + esc(material(r)) + (r.expires_at ? '<div class="sub">Deletes on ' + esc(day(r.expires_at)) + '</div>' : '') + '</td>'
+        + '<td class="when">' + (online ? '<span class="online"><span class="dot"></span>online now</span>' : esc(ago(last))) + '</td>'
+        + '<td><div class="row-act">'
+        + '<a class="open" href="../?r=' + esc(r.token) + MOCK + '" target="_blank" rel="noopener">Open</a>'
+        + '<button class="copy" type="button">Copy link</button>'
+        + '<button class="load" type="button" title="Start the board from a PDF or image">Load file</button>'
+        + '<button class="blank" type="button" title="Start a blank board">Blank</button>'
+        + (r.has_material ? '<button class="clear" type="button" title="Remove the material and marks; keep the link">Clear</button>' : '')
+        + '<button class="del" type="button">Delete</button>'
+        + '</div></td></tr>';
+    }).join('');
+  }
+
+  function refresh() {
+    return net.rpc('papan_board_list', {}).then(function (l) { rows = l || []; render(); }).catch(function (e) { say(M.message(e)); });
+  }
+  function storage(s) {
+    if (!s) return;
+    var files = s.files_bytes == null ? s.bytes : s.files_bytes, dbb = s.db_bytes || 0;  // the 1 GB of files is shared by the whole project
+    var el = $('#storage'); el.textContent = 'Left: files ' + mb(Math.max(0, 1024 * 1048576 - files)) + ' of 1 GB · database ' + mb(Math.max(0, 500 * 1048576 - dbb)) + ' of 500 MB (Papan uses ' + mb(s.bytes) + ')';
+    el.classList.toggle('full', files > 900 * 1048576 || dbb > 450 * 1048576);
+  }
+  function sweep() { return M.sweep(net).then(function (s) { window.__papanSwept = true; storage(s); }); }
+  function startApp() {
+    refresh();
+    sweep();
+    clearInterval(timer); timer = setInterval(function () { refresh(); net.rpc('papan_board_storage', {}).then(storage).catch(function () {}); }, 30000);
+  }
+  window.__papanAdminRefresh = refresh;
+
+  // one action per room at a time
+  function act(token, btn, fn) {
+    if (busy[token]) return; busy[token] = true;
+    var tr = btn.closest('tr'); tr.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    say('');
+    return Promise.resolve().then(fn).then(function (done) { if (done) say(done, true); }, function (e) { say(M.message(e)); })
+      .then(function () { busy[token] = false; return refresh(); }).then(function () { net.rpc('papan_board_storage', {}).then(storage).catch(function () {}); });
+  }
+
+  var pending = null;
+  $('#file-input').addEventListener('change', function (e) {
+    var f = e.target.files[0], p = pending; e.target.value = ''; pending = null;
+    if (!f || !p) return;
+    act(p.token, p.btn, function () { say('Uploading ' + f.name + '…', true); return M.start(net, p.token, f).then(function () { return 'Loaded ' + f.name + '.'; }); });
+  });
+
+  $('#rooms').addEventListener('click', function (e) {
+    var btn = e.target.closest('button'); if (!btn) return;
+    var tr = btn.closest('tr[data-token]'), token = tr.dataset.token, r = rows.find(function (x) { return x.token === token; });
+    var replacing = r && r.has_material;
+    var sure = function () { return !replacing || confirm('Replace what is on this board? Its pages and everyone\'s marks will be deleted.'); };
+    if (btn.classList.contains('copy')) {
+      var url = LINK + token, done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 2000); };
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, function () {
+        var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (x) { prompt('Copy this link:', url); } t.remove();
+      });
+    } else if (btn.classList.contains('load')) {
+      if (!sure()) return;
+      pending = { token: token, btn: btn }; $('#file-input').click();
+    } else if (btn.classList.contains('blank')) {
+      if (!sure()) return;
+      act(token, btn, function () { return M.start(net, token, null).then(function () { return 'Blank board ready.'; }); });
+    } else if (btn.classList.contains('clear')) {
+      if (!confirm('Clear this board? Its pages and everyone\'s marks will be deleted. The link keeps working.')) return;
+      act(token, btn, function () { return M.clear(net, token).then(function () { return 'Board cleared.'; }); });
+    } else if (btn.classList.contains('del')) {
+      if (!confirm("Delete this room and its link? Students' link will stop working.")) return;
+      act(token, btn, function () { return M.remove(net, token).then(function () { return 'Room deleted.'; }); });
+    }
+  });
+
+  function roomName() {
+    var name = $('#new-name').value.trim();
+    if (!name) { var d = new Date(); name = String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + d.getFullYear(); }  // no name → today, ddmmyyyy
+    return name;
+  }
+  // Instant board: make the room, put one blank page on it, open it in a new tab
+  $('#new-instant').addEventListener('click', function () {
+    var name = roomName(), b = $('#new-instant'), token;
+    // the copy is asked for during the click (browsers refuse it later); the link is filled in once the room exists
+    var link = {}, linkP = new Promise(function (res, rej) { link.res = res; link.rej = rej; }), copied = Promise.resolve(false);
+    linkP.catch(function () {});
+    try {
+      if (navigator.clipboard && window.ClipboardItem)
+        copied = navigator.clipboard.write([new ClipboardItem({ 'text/plain': linkP.then(function (u) { return new Blob([u], { type: 'text/plain' }); }) })])
+          .then(function () { return true; }, function () { return false; });
+    } catch (x) {}
+    b.disabled = true; say('');
+    net.rpc('papan_board_create', { p_name: name })
+      .then(function (r) { token = r.token; return M.start(net, token, null); })
+      .then(function () {
+        var url = '../?r=' + encodeURIComponent(token) + MOCK;
+        $('#new-name').value = '';
+        link.res(LINK + token);
+        // copy first, while this page still has focus; then open the board (a new tab takes the focus away)
+        return copied.then(function (ok) {
+          if (!ok && navigator.clipboard) return navigator.clipboard.writeText(LINK + token).then(function () { return true; }, function () { return false; });
+          return ok;
+        }).then(function (ok) {
+          var w = window.open(url, '_blank');
+          var copyNote = ok ? 'Student link copied.' : 'Copy the student link from the list below.';
+          if (w) say('Board opened in a new tab. ' + copyNote, true);
+          else { say(copyNote + ' ', true); var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the board'; $('#msg').appendChild(a); }
+          return refresh();
+        });
+      }, function (e) {
+        link.rej(e);
+        say(/too_long/.test(e.message) ? 'Room names can be up to 80 characters.' : M.message(e));
+        if (token) return refresh();
+      })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('#new-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = roomName(), b = $('#new-create');
+    b.disabled = true; say('');
+    net.rpc('papan_board_create', { p_name: name })
+      .then(function () { $('#new-name').value = ''; say('Room created. Copy its link below.', true); return refresh(); },
+        function (e) { say(/too_long/.test(e.message) ? 'Room names can be up to 80 characters.' : M.message(e)); })
+      .then(function () { b.disabled = false; });
+  });
+
+  function showApp(on) {
+    $('#login-overlay').classList.toggle('show', !on); $('#wrap').style.display = on ? 'block' : 'none';
+    $('#gate').style.display = 'none'; $('#logout-btn').style.display = on ? 'inline-flex' : 'none';
+    if (on) startApp(); else clearInterval(timer);
+  }
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var st = $('#login-status'), btn = $('#login-submit');
+    st.textContent = 'authenticating…'; st.className = 'login-status'; btn.disabled = true;
+    net.signIn($('#login-email').value.trim(), $('#login-password').value)
+      .then(function () { return net.isAdmin(); })
+      .then(function (ok) { if (!ok) { return net.signOut().then(function () { throw new Error('not an admin account'); }); } st.textContent = 'signed in.'; st.className = 'login-status ok'; showApp(true); })
+      .catch(function (err) { st.textContent = err.message || 'login failed'; st.className = 'login-status err'; })
+      .then(function () { btn.disabled = false; });
+  });
+  $('#logout-btn').addEventListener('click', function () { net.signOut().then(function () { showApp(false); }); });
+  net.isAdmin().then(showApp, function () { showApp(false); });
+})();
+</script>
+</body>
+</html>

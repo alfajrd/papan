@@ -1,0 +1,30 @@
+/* Papan dark mode. theme.js sets html[data-theme] before the page paints; html[data-theme] beats each page's own :root. */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --kapur: #241A17; --kapur-paper: #1A1311; --kapur-deep: #2E221E;
+    --tinta: #F1E8DA; --stone: #B9AB98;
+    --sogan: #E3A897; --sogan-deep: #F2C4B5; --mengkudu: #EE9A85;
+    --indigo: #B4BAE0; --amber: #E2B35C;
+    --ok: #8FC872; --err: #F28E72;
+    --rule: rgba(241,232,218,0.13); --rule-strong: rgba(241,232,218,0.26);
+    --sel: rgba(227,168,151,0.12); --sect: rgba(227,168,151,0.10);
+  }
+  html[data-theme="dark"] body { background: var(--kapur-paper); color: var(--tinta); }
+  html[data-theme="dark"] img[src*="logo.svg"] { filter: brightness(2.6) saturate(.7); }
+  html[data-theme="dark"] :focus-visible { outline-color: var(--indigo); }
+  html[data-theme="dark"] .overlay { background: rgba(0,0,0,.72); }
+  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background-color: var(--kapur); color: var(--tinta); }
+  html[data-theme="dark"] ::placeholder { color: var(--stone); opacity: .75; }
+
+}
+
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 34px; height: 34px; padding: 0; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--stone); border-radius: 0;
+}
+.theme-toggle:hover { color: var(--sogan); border-color: var(--sogan); }
+.theme-toggle svg { width: 16px; height: 16px; display: block; }
+.theme-toggle.floating { position: fixed; right: 14px; bottom: 14px; z-index: 200; background: var(--kapur); }
+@media print { .theme-toggle { display: none !important; } }
